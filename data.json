@@ -1,0 +1,311 @@
+{
+  "generated_at": "2026-02-12T15:40:43.799272",
+  "total_stores": 1177,
+  "affiliates": [
+    "flordeemprendedora-comunidad"
+  ],
+  "global": {
+    "totals": {
+      "total_stores": 1177,
+      "total_paid": 788,
+      "total_sellers": 53,
+      "total_churned": 490,
+      "total_active": 687
+    },
+    "monthly": {
+      "labels": [
+        "2025-04",
+        "2025-05",
+        "2025-06",
+        "2025-07",
+        "2025-08",
+        "2025-10",
+        "2025-11",
+        "2025-12"
+      ],
+      "trials": [
+        385,
+        1,
+        160,
+        2,
+        189,
+        234,
+        2,
+        204
+      ],
+      "new_payments": [
+        247,
+        0,
+        126,
+        0,
+        129,
+        152,
+        1,
+        133
+      ],
+      "sellers": [
+        23,
+        0,
+        6,
+        0,
+        6,
+        12,
+        0,
+        6
+      ],
+      "no_sellers": [
+        362,
+        1,
+        154,
+        2,
+        183,
+        222,
+        2,
+        198
+      ],
+      "churned": [
+        171,
+        0,
+        84,
+        0,
+        77,
+        79,
+        1,
+        78
+      ],
+      "conversion_pct": [
+        64.2,
+        0.0,
+        78.8,
+        0.0,
+        68.3,
+        65.0,
+        50.0,
+        65.2
+      ],
+      "churn_pct": [
+        44.4,
+        0.0,
+        52.5,
+        0.0,
+        40.7,
+        33.8,
+        50.0,
+        38.2
+      ]
+    },
+    "plans": {
+      "labels": [
+        "plan-a",
+        "freemium",
+        "sin plan",
+        "plan-b"
+      ],
+      "counts": [
+        695,
+        387,
+        91,
+        4
+      ],
+      "pcts": [
+        59.0,
+        32.9,
+        7.7,
+        0.3
+      ]
+    },
+    "segments": {
+      "labels": [
+        "no-seller",
+        "nan",
+        "struggling-seller",
+        "tiny-seller"
+      ],
+      "counts": [
+        702,
+        422,
+        44,
+        9
+      ],
+      "pcts": [
+        59.6,
+        35.9,
+        3.7,
+        0.8
+      ]
+    },
+    "statuses": {
+      "labels": [
+        "churn merchant",
+        "active new free",
+        "non-activation trial",
+        "active new merchant",
+        "undefined",
+        "non-activation free",
+        "active new trial"
+      ],
+      "counts": [
+        490,
+        376,
+        110,
+        98,
+        91,
+        11,
+        1
+      ]
+    }
+  },
+  "by_affiliate": {
+    "flordeemprendedora-comunidad": {
+      "totals": {
+        "total_stores": 1177,
+        "total_paid": 788,
+        "total_sellers": 53,
+        "total_churned": 490,
+        "total_active": 687
+      },
+      "monthly": {
+        "labels": [
+          "2025-04",
+          "2025-05",
+          "2025-06",
+          "2025-07",
+          "2025-08",
+          "2025-10",
+          "2025-11",
+          "2025-12"
+        ],
+        "trials": [
+          385,
+          1,
+          160,
+          2,
+          189,
+          234,
+          2,
+          204
+        ],
+        "new_payments": [
+          247,
+          0,
+          126,
+          0,
+          129,
+          152,
+          1,
+          133
+        ],
+        "sellers": [
+          23,
+          0,
+          6,
+          0,
+          6,
+          12,
+          0,
+          6
+        ],
+        "no_sellers": [
+          362,
+          1,
+          154,
+          2,
+          183,
+          222,
+          2,
+          198
+        ],
+        "churned": [
+          171,
+          0,
+          84,
+          0,
+          77,
+          79,
+          1,
+          78
+        ],
+        "conversion_pct": [
+          64.2,
+          0.0,
+          78.8,
+          0.0,
+          68.3,
+          65.0,
+          50.0,
+          65.2
+        ],
+        "churn_pct": [
+          44.4,
+          0.0,
+          52.5,
+          0.0,
+          40.7,
+          33.8,
+          50.0,
+          38.2
+        ]
+      },
+      "plans": {
+        "labels": [
+          "plan-a",
+          "freemium",
+          "sin plan",
+          "plan-b"
+        ],
+        "counts": [
+          695,
+          387,
+          91,
+          4
+        ],
+        "pcts": [
+          59.0,
+          32.9,
+          7.7,
+          0.3
+        ]
+      },
+      "segments": {
+        "labels": [
+          "no-seller",
+          "nan",
+          "struggling-seller",
+          "tiny-seller"
+        ],
+        "counts": [
+          702,
+          422,
+          44,
+          9
+        ],
+        "pcts": [
+          59.6,
+          35.9,
+          3.7,
+          0.8
+        ]
+      },
+      "statuses": {
+        "labels": [
+          "churn merchant",
+          "active new free",
+          "non-activation trial",
+          "active new merchant",
+          "undefined",
+          "non-activation free",
+          "active new trial"
+        ],
+        "counts": [
+          490,
+          376,
+          110,
+          98,
+          91,
+          11,
+          1
+        ]
+      }
+    }
+  }
+}

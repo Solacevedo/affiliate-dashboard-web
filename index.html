@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Metricas Afiliados</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --bg-mid: #1e293b;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --purple: #8b5cf6;
+      --pink: #ec4899;
+      --glass: rgba(255, 255, 255, 0.06);
+      --glass-border: rgba(255, 255, 255, 0.1);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-mid) 50%, #0f172a 100%);
+      min-height: 100vh;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      padding: 1rem 0;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, var(--text-primary) 0%, var(--text-secondary) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .affiliate-selector {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .affiliate-selector label {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    select {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      padding: 0.6rem 1rem;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-family: inherit;
+      cursor: pointer;
+      min-width: 200px;
+    }
+
+    select:hover, select:focus {
+      border-color: var(--blue);
+      outline: none;
+    }
+
+    /* Glass cards */
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+      letter-spacing: 0.01em;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .kpi-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+    }
+
+    .kpi-icon.blue { background: rgba(59, 130, 246, 0.2); color: var(--blue); }
+    .kpi-icon.green { background: rgba(16, 185, 129, 0.2); color: var(--green); }
+    .kpi-icon.red { background: rgba(239, 68, 68, 0.2); color: var(--red); }
+    .kpi-icon.yellow { background: rgba(245, 158, 11, 0.2); color: var(--yellow); }
+    .kpi-icon.purple { background: rgba(139, 92, 246, 0.2); color: var(--purple); }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Charts layout */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (max-width: 900px) {
+      .charts-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-container {
+      position: relative;
+      height: 280px;
+    }
+
+    .chart-full {
+      height: 400px;
+    }
+
+    /* Monthly table */
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+
+    th, td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    th {
+      background: rgba(0, 0, 0, 0.2);
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    td {
+      color: var(--text-primary);
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 2rem 0;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    /* Loading & Error states */
+    .loading, .error {
+      text-align: center;
+      padding: 4rem 2rem;
+      color: var(--text-secondary);
+    }
+
+    .error {
+      color: var(--red);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Status labels - format for display */
+    .status-label {
+      text-transform: capitalize;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Affiliate Metrics Dashboard</h1>
+      <div class="affiliate-selector">
+        <label for="affiliate-select">Vista:</label>
+        <select id="affiliate-select">
+          <option value="global">Global</option>
+        </select>
+      </div>
+    </header>
+
+    <div id="loading" class="loading card">Cargando datos...</div>
+    <div id="error" class="error card hidden"></div>
+
+    <div id="dashboard" class="hidden">
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon blue">&#x1F4CA;</div>
+          <span class="kpi-value" id="kpi-stores">--</span>
+          <span class="kpi-label">Total Tiendas</span>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon green">&#x2713;</div>
+          <span class="kpi-value" id="kpi-paid">--</span>
+          <span class="kpi-label">Pagaron</span>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon purple">&#x1F4B0;</div>
+          <span class="kpi-value" id="kpi-sellers">--</span>
+          <span class="kpi-label">Venden</span>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon red">&#x2716;</div>
+          <span class="kpi-value" id="kpi-churned">--</span>
+          <span class="kpi-label">Abandonaron</span>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon yellow">&#x1F4C8;</div>
+          <span class="kpi-value" id="kpi-active">--</span>
+          <span class="kpi-label">Activas</span>
+        </div>
+      </div>
+
+      <!-- Monthly Trend Chart -->
+      <div class="card">
+        <h2 class="card-title">Tendencia Mensual</h2>
+        <div class="chart-container chart-full">
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Pie Charts -->
+      <div class="charts-row">
+        <div class="card">
+          <h2 class="card-title">Distribución por Plan</h2>
+          <div class="chart-container">
+            <canvas id="plansChart"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Distribución por Segmento</h2>
+          <div class="chart-container">
+            <canvas id="segmentsChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Status Bar Chart -->
+      <div class="card">
+        <h2 class="card-title">Desglose por Estado</h2>
+        <div class="chart-container chart-full">
+          <canvas id="statusChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Monthly Table -->
+      <div class="card">
+        <h2 class="card-title">Detalle Mensual</h2>
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Mes</th>
+                <th class="text-right">Pruebas</th>
+                <th class="text-right">Nuevos Pagos</th>
+                <th class="text-right">Vendedores</th>
+                <th class="text-right">Sin Vendedor</th>
+                <th class="text-right">Abandonaron</th>
+                <th class="text-right">Conv. %</th>
+                <th class="text-right">Churn %</th>
+              </tr>
+            </thead>
+            <tbody id="monthlyTableBody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <footer>
+        <span>Generado: </span><span id="generatedAt">--</span>
+      </footer>
+    </div>
+  </div>
+
+    <script>
+    (function() {
+      Chart.defaults.font.family = "'Inter', -apple-system, sans-serif";
+      Chart.defaults.color = '#94a3b8';
+
+      const COLORS = {
+        blue: '#3b82f6',
+        green: '#10b981',
+        red: '#ef4444',
+        yellow: '#f59e0b',
+        purple: '#8b5cf6',
+        pink: '#ec4899'
+      };
+
+      const CHART_COLORS = [COLORS.blue, COLORS.green, COLORS.purple, COLORS.yellow, COLORS.pink, COLORS.red];
+
+      let appData = null;
+      let monthlyChart = null;
+      let plansChart = null;
+      let segmentsChart = null;
+      let statusChart = null;
+
+      function escapeText(str) {
+        if (str == null || str === undefined) return '';
+        const div = document.createElement('div');
+        div.textContent = String(str);
+        return div.innerHTML;
+      }
+
+      function formatNumber(n) {
+        if (n == null || n === undefined) return '--';
+        return Number(n).toLocaleString('es-ES');
+      }
+
+      function formatPct(n) {
+        if (n == null || n === undefined) return '--';
+        return Number(n).toFixed(1) + '%';
+      }
+
+      function formatDate(isoStr) {
+        if (!isoStr) return '--';
+        try {
+          const d = new Date(isoStr);
+          return d.toLocaleString('es-ES', {
+            dateStyle: 'medium',
+            timeStyle: 'short'
+          });
+        } catch (_) {
+          return isoStr;
+        }
+      }
+
+      function getCurrentData() {
+        const select = document.getElementById('affiliate-select');
+        const value = select.value;
+        if (value === 'global') {
+          return appData.global;
+        }
+        return appData.by_affiliate[value] || appData.global;
+      }
+
+      function updateKPIs(data) {
+        const totals = data?.totals || {};
+        document.getElementById('kpi-stores').textContent = formatNumber(totals.total_stores);
+        document.getElementById('kpi-paid').textContent = formatNumber(totals.total_paid);
+        document.getElementById('kpi-sellers').textContent = formatNumber(totals.total_sellers);
+        document.getElementById('kpi-churned').textContent = formatNumber(totals.total_churned);
+        document.getElementById('kpi-active').textContent = formatNumber(totals.total_active);
+      }
+
+      function updateMonthlyChart(data) {
+        const monthly = data?.monthly || {};
+        const labels = monthly.labels || [];
+        const trials = monthly.trials || [];
+        const newPayments = monthly.new_payments || [];
+        const churned = monthly.churned || [];
+        const conversionPct = monthly.conversion_pct || [];
+        const churnPct = monthly.churn_pct || [];
+
+        if (monthlyChart) monthlyChart.destroy();
+
+        const ctx = document.getElementById('monthlyChart').getContext('2d');
+        monthlyChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: 'Pruebas',
+                data: trials,
+                backgroundColor: COLORS.blue + '99',
+                borderColor: COLORS.blue,
+                borderWidth: 1,
+                yAxisID: 'y'
+              },
+              {
+                label: 'Nuevos Pagos',
+                data: newPayments,
+                backgroundColor: COLORS.green + '99',
+                borderColor: COLORS.green,
+                borderWidth: 1,
+                yAxisID: 'y'
+              },
+              {
+                label: 'Abandonaron',
+                data: churned,
+                backgroundColor: COLORS.red + '99',
+                borderColor: COLORS.red,
+                borderWidth: 1,
+                yAxisID: 'y'
+              },
+              {
+                label: 'Conv. %',
+                data: conversionPct,
+                type: 'line',
+                borderColor: COLORS.purple,
+                backgroundColor: 'transparent',
+                borderWidth: 2,
+                tension: 0.3,
+                pointRadius: 4,
+                pointBackgroundColor: COLORS.purple,
+                yAxisID: 'y1'
+              },
+              {
+                label: 'Churn %',
+                data: churnPct,
+                type: 'line',
+                borderColor: COLORS.yellow,
+                backgroundColor: 'transparent',
+                borderWidth: 2,
+                tension: 0.3,
+                pointRadius: 4,
+                pointBackgroundColor: COLORS.yellow,
+                yAxisID: 'y1'
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: {
+                position: 'top',
+                labels: { color: '#94a3b8', usePointStyle: true }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: 'rgba(255,255,255,0.06)' },
+                ticks: { color: '#94a3b8', maxRotation: 45 }
+              },
+              y: {
+                type: 'linear',
+                position: 'left',
+                grid: { color: 'rgba(255,255,255,0.06)' },
+                ticks: { color: '#94a3b8' }
+              },
+              y1: {
+                type: 'linear',
+                position: 'right',
+                min: 0,
+                max: 100,
+                grid: { drawOnChartArea: false },
+                ticks: { color: '#94a3b8', callback: v => v + '%' }
+              }
+            }
+          }
+        });
+      }
+
+      function updatePlansChart(data) {
+        const plans = data?.plans || {};
+        const labels = plans.labels || [];
+        const counts = plans.counts || [];
+
+        if (plansChart) plansChart.destroy();
+
+        const ctx = document.getElementById('plansChart').getContext('2d');
+        plansChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: labels.map(l => String(l)),
+            datasets: [{
+              data: counts,
+              backgroundColor: CHART_COLORS.slice(0, labels.length),
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: { color: '#94a3b8', usePointStyle: true, padding: 12 }
+              }
+            }
+          }
+        });
+      }
+
+      function updateSegmentsChart(data) {
+        const segments = data?.segments || {};
+        const labels = segments.labels || [];
+        const counts = segments.counts || [];
+
+        if (segmentsChart) segmentsChart.destroy();
+
+        const ctx = document.getElementById('segmentsChart').getContext('2d');
+        segmentsChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: labels.map(l => String(l)),
+            datasets: [{
+              data: counts,
+              backgroundColor: CHART_COLORS.slice(0, labels.length),
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: { color: '#94a3b8', usePointStyle: true, padding: 12 }
+              }
+            }
+          }
+        });
+      }
+
+      function updateStatusChart(data) {
+        const statuses = data?.statuses || {};
+        const labels = statuses.labels || [];
+        const counts = statuses.counts || [];
+
+        if (statusChart) statusChart.destroy();
+
+        const ctx = document.getElementById('statusChart').getContext('2d');
+        statusChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: labels.map(l => String(l)),
+            datasets: [{
+              label: 'Cantidad',
+              data: counts,
+              backgroundColor: CHART_COLORS,
+              borderWidth: 0
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false }
+            },
+            scales: {
+              x: {
+                grid: { color: 'rgba(255,255,255,0.06)' },
+                ticks: { color: '#94a3b8' }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { color: '#94a3b8' }
+              }
+            }
+          }
+        });
+      }
+
+      function updateMonthlyTable(data) {
+        const monthly = data?.monthly || {};
+        const labels = monthly.labels || [];
+        const trials = monthly.trials || [];
+        const newPayments = monthly.new_payments || [];
+        const sellers = monthly.sellers || [];
+        const noSellers = monthly.no_sellers || [];
+        const churned = monthly.churned || [];
+        const conversionPct = monthly.conversion_pct || [];
+        const churnPct = monthly.churn_pct || [];
+
+        const tbody = document.getElementById('monthlyTableBody');
+        tbody.innerHTML = '';
+
+        for (let i = 0; i < labels.length; i++) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = [
+            '<td>' + escapeText(labels[i]) + '</td>',
+            '<td class="text-right">' + escapeText(formatNumber(trials[i])) + '</td>',
+            '<td class="text-right">' + escapeText(formatNumber(newPayments[i])) + '</td>',
+            '<td class="text-right">' + escapeText(formatNumber(sellers[i])) + '</td>',
+            '<td class="text-right">' + escapeText(formatNumber(noSellers[i])) + '</td>',
+            '<td class="text-right">' + escapeText(formatNumber(churned[i])) + '</td>',
+            '<td class="text-right">' + escapeText(formatPct(conversionPct[i])) + '</td>',
+            '<td class="text-right">' + escapeText(formatPct(churnPct[i])) + '</td>'
+          ].join('');
+          tbody.appendChild(tr);
+        }
+      }
+
+      function refreshDashboard() {
+        const data = getCurrentData();
+        updateKPIs(data);
+        updateMonthlyChart(data);
+        updatePlansChart(data);
+        updateSegmentsChart(data);
+        updateStatusChart(data);
+        updateMonthlyTable(data);
+      }
+
+      function initDropdown() {
+        const select = document.getElementById('affiliate-select');
+        const affiliates = appData?.affiliates || [];
+        select.innerHTML = '<option value="global">Global</option>';
+        affiliates.forEach(aff => {
+          const opt = document.createElement('option');
+          opt.value = aff;
+          opt.textContent = aff;
+          select.appendChild(opt);
+        });
+        select.addEventListener('change', refreshDashboard);
+      }
+
+      function showError(msg) {
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('dashboard').classList.add('hidden');
+        const errEl = document.getElementById('error');
+        errEl.textContent = msg;
+        errEl.classList.remove('hidden');
+      }
+
+      function showDashboard() {
+        document.getElementById('loading').classList.add('hidden');
+        document.getElementById('error').classList.add('hidden');
+        document.getElementById('dashboard').classList.remove('hidden');
+
+        document.getElementById('generatedAt').textContent = formatDate(appData.generated_at);
+        initDropdown();
+        refreshDashboard();
+      }
+
+      fetch('data.json')
+        .then(r => {
+          if (!r.ok) throw new Error('No se pudo cargar data.json');
+          return r.json();
+        })
+        .then(data => {
+          appData = data;
+          showDashboard();
+        })
+        .catch(err => {
+          showError('Error al cargar los datos: ' + (err.message || 'Error desconocido'));
+        });
+    })();
+  </script>
+</body>
+</html>
